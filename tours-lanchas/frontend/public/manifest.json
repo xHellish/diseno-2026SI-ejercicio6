@@ -1,0 +1,9 @@
+{
+  "name": "Tours en Lanchas",
+  "short_name": "Tours Lanchas",
+  "description": "Tours acuaticos con guias locales en Costa Rica",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c1222",
+  "theme_color": "#06b6d4"
+}
