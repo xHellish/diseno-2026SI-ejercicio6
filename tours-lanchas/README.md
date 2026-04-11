@@ -101,17 +101,17 @@ npm run dev
 
 ## ✅ Verificación del Sistema
 
-### Verificar microservicios con curl
+### Verificar microservicios con Invoke-RestMethod
 
-```bash
+```powershell
 # Tours (puerto 8081)
-curl http://localhost:8081/tours
+Invoke-RestMethod -Uri "http://localhost:8081/tours" -Method GET
 
 # Guías (puerto 8082)
-curl http://localhost:8082/guias
+Invoke-RestMethod -Uri "http://localhost:8082/guias" -Method GET
 
 # Reservas (puerto 8083)
-curl http://localhost:8083/reservas
+Invoke-RestMethod -Uri "http://localhost:8083/reservas" -Method GET
 ```
 
 Cada servicio debería retornar datos semilla (datos precargados).
@@ -122,33 +122,37 @@ Cada servicio debería retornar datos semilla (datos precargados).
 2. Navega entre las páginas: Inicio, Tours, Guías, Reservas
 3. En la página de Reservas, crea una nueva reserva usando el formulario
 
-### Pruebas de creación con curl
+### Pruebas de creación con Powershell
 
-```bash
+```powershell
 # Crear un tour
-curl -X POST http://localhost:8081/tours -H "Content-Type: application/json" -d "{\"nombre\":\"Tour Cascada\",\"descripcion\":\"Visita a cascada escondida\",\"ubicacion\":\"Montezuma\",\"precio\":18000,\"duracionHoras\":3,\"capacidad\":6,\"guiaId\":1}"
+$Tour = @{ nombre="Tour Cascada"; descripcion="Visita a cascada escondida"; ubicacion="Montezuma"; precio=18000; duracionHoras=3; capacidad=6; guiaId=1 } | ConvertTo-Json
+Invoke-RestMethod -Uri "http://localhost:8081/tours" -Method POST -Body $Tour -ContentType "application/json"
 
 # Registrar un guía
-curl -X POST http://localhost:8082/guias -H "Content-Type: application/json" -d "{\"nombre\":\"Manuel Vargas\",\"telefono\":\"+506 8444-7890\",\"comunidad\":\"Cabuya\",\"experiencia\":10,\"nombreLancha\":\"Estrella del Mar\",\"capacidadLancha\":8}"
+$Guia = @{ nombre="Manuel Vargas"; telefono="+506 8444-7890"; comunidad="Cabuya"; experiencia=10; nombreLancha="Estrella del Mar"; capacidadLancha=8 } | ConvertTo-Json
+Invoke-RestMethod -Uri "http://localhost:8082/guias" -Method POST -Body $Guia -ContentType "application/json"
 
 # Crear una reserva
-curl -X POST http://localhost:8083/reservas -H "Content-Type: application/json" -d "{\"tourId\":1,\"nombreCliente\":\"Laura Jimenez\",\"emailCliente\":\"laura@email.com\",\"cantidadPersonas\":2,\"fechaTour\":\"2026-05-01\"}"
+$Reserva = @{ tourId=1; nombreCliente="Laura Jimenez"; emailCliente="laura@email.com"; cantidadPersonas=2; fechaTour="2026-05-01" } | ConvertTo-Json
+Invoke-RestMethod -Uri "http://localhost:8083/reservas" -Method POST -Body $Reserva -ContentType "application/json"
 
 # Confirmar una reserva
-curl -X PUT http://localhost:8083/reservas/1/confirmar
+Invoke-RestMethod -Uri "http://localhost:8083/reservas/1/confirmar" -Method PUT
 
 # Cancelar una reserva
-curl -X PUT http://localhost:8083/reservas/2/cancelar
+Invoke-RestMethod -Uri "http://localhost:8083/reservas/2/cancelar" -Method PUT
 ```
 
 ### Verificar validaciones
 
-```bash
-# Precio negativo → debería retornar 400
-curl -X POST http://localhost:8081/tours -H "Content-Type: application/json" -d "{\"nombre\":\"Tour Invalido\",\"descripcion\":\"Test\",\"ubicacion\":\"Test\",\"precio\":-100,\"duracionHoras\":2,\"capacidad\":4,\"guiaId\":1}"
+```powershell
+# Precio negativo → debería retornar error HTTP 400
+$ErrorTour = @{ nombre="Tour Invalido"; descripcion="Test"; ubicacion="Test"; precio=-100; duracionHoras=2; capacidad=4; guiaId=1 } | ConvertTo-Json
+Invoke-RestMethod -Uri "http://localhost:8081/tours" -Method POST -Body $ErrorTour -ContentType "application/json"
 
-# Tour inexistente → debería retornar 404
-curl http://localhost:8081/tours/999
+# Tour inexistente → debería retornar error HTTP 404
+try { Invoke-RestMethod -Uri "http://localhost:8081/tours/999" -Method GET } catch { $_.Exception.Response }
 ```
 
 ---
